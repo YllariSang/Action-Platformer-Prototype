@@ -1,0 +1,52 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/boss.tscn" id="1_base"]
+[ext_resource type="Script" path="res://Scripts/ricochet_boss.gd" id="2_charge"]
+[ext_resource type="PackedScene" path="res://Scenes/patterns/charge_pattern.tscn" id="3_direct"]
+[ext_resource type="PackedScene" path="res://Scenes/patterns/bank_charge_pattern.tscn" id="4_bank"]
+[ext_resource type="PackedScene" path="res://Scenes/patterns/tracking_charge_pattern.tscn" id="5_tracking"]
+[ext_resource type="PackedScene" path="res://Scenes/patterns/rush_pattern.tscn" id="6_rush"]
+[ext_resource type="PackedScene" path="res://Scenes/patterns/plunge_pattern.tscn" id="7_plunge"]
+
+[sub_resource type="CircleShape2D" id="Circle_body"]
+radius = 52.0
+
+[sub_resource type="CircleShape2D" id="Circle_contact"]
+radius = 64.0
+
+[sub_resource type="StyleBoxFlat" id="Style_orange"]
+bg_color = Color(0.95, 0.4, 0.12, 1)
+
+[node name="RicochetBoss" instance=ExtResource("1_base")]
+script = ExtResource("2_charge")
+max_hp = 360
+display_name = "RICOCHET"
+bullet_scene = null
+pattern_scenes = [ExtResource("3_direct"), ExtResource("4_bank"), ExtResource("5_tracking"), ExtResource("6_rush"), ExtResource("7_plunge")]
+idle_time = 0.3
+tired_time = 1.35
+reposition_between_attacks = false
+
+[node name="Sprite2D" parent="." index="0"]
+scale = Vector2(0.9, 0.9)
+
+[node name="CollisionShape2D" parent="." index="1"]
+shape = SubResource("Circle_body")
+
+[node name="HealthBar" parent="CanvasLayer" index="1"]
+theme_override_styles/fill = SubResource("Style_orange")
+
+[node name="ChargeHitbox" type="Area2D" parent="." groups=["enemy_attack"]]
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ChargeHitbox"]
+shape = SubResource("Circle_contact")
+
+[node name="AimLine" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(60, 0, 175, 0, 153, -14, 175, 0, 153, 14)
+width = 4.0
+default_color = Color(1, 0.8, 0.2, 1)
+
+[connection signal="body_entered" from="ChargeHitbox" to="." method="_on_charge_hitbox_body_entered"]

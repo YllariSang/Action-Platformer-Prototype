@@ -9,6 +9,9 @@ extends CharacterBody2D
 @export var parry_duration: float = 0.2 
 @export var parry_cooldown: float = 0.8 
 @export var parry_success_cooldown: float = 0.1 
+## Game seconds of damage immunity after catching an attack. Nearby pellets
+## can arrive on later frames, after the successful parry has closed the guard.
+@export_range(0.0, 1.0, 0.01) var parry_success_invuln_time: float = 0.15
 
 @export_category("Parry Crunch")
 ## How slow the world goes on the frame a parry connects. Near zero rather than
@@ -110,6 +113,8 @@ var _dash_cooldown_left: float = 0.0
 # Health
 var hp: int = 5
 var invuln_timer: float = 0.0
+## Separate from hit invulnerability so a parry does not start the damage blink.
+var _parry_invuln_left: float = 0.0
 var is_dead: bool = false
 
 ## Damage is not a committed gameplay state, but it still needs a brief pose.
@@ -245,6 +250,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_hurt_pose_left = maxf(0.0, _hurt_pose_left - delta)
+	# Scaled physics time preserves the escape window through parry hit-stop.
+	_parry_invuln_left = maxf(0.0, _parry_invuln_left - delta)
 	
 	# Strip the horizontal push applied last frame. Without this it would be
 	# read back as part of velocity.x by move_toward() and compound every frame.
@@ -621,8 +628,17 @@ func _on_parry_box_area_entered(area: Area2D) -> void:
 		# Check if it is actually an attack we can parry
 		if not area.is_in_group("enemy_attack"):
 			return
+		var parry_target: Node = area
+		if not area.has_method("get_parried") and area.has_meta("parent_node"):
+			parry_target = area.get_meta("parent_node")
+		# Some committed attacks reject parries. Ask before granting Sparks,
+		# hit-stop or grace; otherwise touching one still rewards a failed guard.
+		if is_instance_valid(parry_target) and parry_target.has_method("can_be_parried") \
+				and not parry_target.call("can_be_parried"):
+			return
 		
 		# --- SUCCESSFUL PARRY LOGIC ---
+		_parry_invuln_left = parry_success_invuln_time
 		cooldown_timer.start(parry_success_cooldown)
 		spawn_popup("PARRIED!", Color(0, 1, 1))
 		get_tree().call_group("camera", "add_shake", 0.5)
@@ -645,12 +661,8 @@ func _on_parry_box_area_entered(area: Area2D) -> void:
 		parry_crunch()
 		
 		# Handle the enemy reaction
-		if area.has_method("get_parried"):
-			area.get_parried(is_full_spark)
-		elif area.has_meta("parent_node"):
-			var enemy = area.get_meta("parent_node")
-			if enemy.has_method("get_parried"):
-				enemy.get_parried(is_full_spark)
+		if is_instance_valid(parry_target) and parry_target.has_method("get_parried"):
+			parry_target.call("get_parried", is_full_spark)
 		
 		parry_box.set_deferred("monitoring", false) 
 		current_state = State.IDLE
@@ -682,7 +694,7 @@ func _on_parry_cooldown_timer_timeout() -> void:
 func is_parrying() -> bool:
 	return current_state == State.PARRY or parry_box.monitoring
 
-func take_damage(amount: int):
+func take_damage(amount: int, bypass_parry: bool = false):
 	if is_dead: return
 	
 	# Dash i-frames beat everything, including the recovery penalty.
@@ -692,10 +704,12 @@ func take_damage(amount: int):
 	
 	# An open parry is a hard immunity, not just a chance to reflect. Enemy
 	# hitboxes and bullets both deliver damage through this function, so gating
-	# here covers every source in one place — no damage source can be added
-	# later that forgets the check. The attack is neither negated nor reflected
-	# by this; it simply does not connect, exactly like a whiffed swing would.
-	if is_parrying(): return
+	# here covers every ordinary source. Ricochet's rush explicitly bypasses
+	# the guard; the dash check above and hit invulnerability below still apply.
+	if not bypass_parry and is_parrying(): return
+	# The guard closes on success, but its cluster of bullets may still be
+	# arriving. Protect the follow-through without parrying or rewarding them.
+	if not bypass_parry and _parry_invuln_left > 0.0: return
 	
 	# Immunity window: a single bullet must not empty the whole health bar.
 	if invuln_timer > 0.0: return

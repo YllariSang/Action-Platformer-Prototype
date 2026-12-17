@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://bd6bc35cv5acf"]
+
+[ext_resource type="PackedScene" path="res://Scenes/ricochet_boss.tscn" id="2_boss"]
+[ext_resource type="PackedScene" path="res://Scenes/platform.tscn" id="3_platform"]
+[ext_resource type="Script" uid="uid://bmbxh20qu7vdl" path="res://Scripts/arena_bounds.gd" id="5_bounds"]
+[ext_resource type="Script" uid="uid://bv0p021wihvxw" path="res://Scripts/ricochet_room.gd" id="9_room"]
+
+[sub_resource type="RectangleShape2D" id="Rectangle_entry"]
+size = Vector2(120, 420)
+
+[node name="RicochetRoom" type="Node2D" unique_id=823425951]
+script = ExtResource("9_room")
+
+[node name="Backdrop" type="Polygon2D" parent="." unique_id=983720986]
+z_index = -10
+color = Color(0.035, 0.04, 0.06, 1)
+polygon = PackedVector2Array(-680, -520, 680, -520, 680, 40, -680, 40)
+
+[node name="Arena" type="Node2D" parent="." unique_id=1671030605]
+position = Vector2(0, -240)
+script = ExtResource("5_bounds")
+size = Vector2(1280, 480)
+edge_clearance = 60.0
+
+[node name="Boss" parent="." unique_id=329273965 instance=ExtResource("2_boss")]
+position = Vector2(340, -84)
+contact_damage = 1
+parry_damage = 30
+full_spark_parry_damage = 45
+
+[node name="BossTrigger" type="Area2D" parent="." unique_id=156859781]
+position = Vector2(-370, -210)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BossTrigger" unique_id=140238869]
+shape = SubResource("Rectangle_entry")
+
+[node name="Floor" parent="." unique_id=665742009 instance=ExtResource("3_platform")]
+position = Vector2(0, 20)
+size = Vector2(1360, 40)
+color = Color(0.18, 0.12, 0.12, 1)
+border = Color(0.85, 0.4, 0.18, 1)
+
+[node name="Ceiling" parent="." unique_id=1964955808 instance=ExtResource("3_platform")]
+position = Vector2(0, -500)
+size = Vector2(1360, 40)
+color = Color(0.18, 0.12, 0.12, 1)
+border = Color(0.85, 0.4, 0.18, 1)
+
+[node name="WallLeft" parent="." unique_id=776078311 instance=ExtResource("3_platform")]
+position = Vector2(-660, -304)
+size = Vector2(40, 352)
+color = Color(0.18, 0.12, 0.12, 1)
+border = Color(0.85, 0.4, 0.18, 1)
+
+[node name="EntryGate" parent="." unique_id=339981851 instance=ExtResource("3_platform")]
+visible = false
+position = Vector2(-660, -64)
+collision_layer = 0
+size = Vector2(40, 128)
+color = Color(0.18, 0.12, 0.12, 1)
+border = Color(0.85, 0.4, 0.18, 1)
+
+[node name="WallRight" parent="." unique_id=1065713456 instance=ExtResource("3_platform")]
+position = Vector2(660, -240)
+size = Vector2(40, 480)
+color = Color(0.18, 0.12, 0.12, 1)
+border = Color(0.85, 0.4, 0.18, 1)
+
+[connection signal="body_entered" from="BossTrigger" to="." method="_on_entry_body_entered"]

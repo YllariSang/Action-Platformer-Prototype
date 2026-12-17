@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/patterns/charge_pattern.gd" id="1_charge"]
+
+[node name="Rush" type="Node2D"]
+script = ExtResource("1_charge")
+duration = 0.0
+weight = 0.9
+tint = Color(1, 0.15, 0.25, 1)
+wind_up = 0.9
+aim_lock_time = 0.16
+charge_speed = 1800.0
+wall_bounces = 0
+parryable = false
+allow_extra_bounces = false

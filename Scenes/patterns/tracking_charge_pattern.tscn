@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/patterns/charge_pattern.gd" id="1_charge"]
+
+[node name="TrackingCharge" type="Node2D"]
+script = ExtResource("1_charge")
+duration = 0.0
+weight = 1.25
+tint = Color(0.3, 0.8, 1, 1)
+wind_up = 0.7
+aim_lock_time = 0.12
+charge_speed = 1100.0
+wall_bounces = 2
+rebound_pause = 0.22
+tracking_turn_speed = 5.5
+retarget_on_rebound = true

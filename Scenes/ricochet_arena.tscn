@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://Scenes/ricochet_room.tscn" id="2_room"]
+[ext_resource type="PackedScene" path="res://Scenes/result_screen.tscn" id="3_result"]
+[ext_resource type="Script" path="res://Scripts/arena_camera.gd" id="4_camera"]
+
+[node name="RicochetArena" type="Node2D"]
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+z_index = -11
+polygon = PackedVector2Array(-4096, -4096, 4096, -4096, 4096, 4096, -4096, 4096)
+color = Color(0.035, 0.04, 0.06, 1)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(-510, -32)
+
+[node name="Camera2D" parent="Player" index="5"]
+zoom = Vector2(0.8, 0.8)
+script = ExtResource("4_camera")
+
+[node name="RicochetRoom" parent="." instance=ExtResource("2_room")]
+
+[node name="ResultScreen" parent="." instance=ExtResource("3_result")]
+
+[editable path="Player"]
