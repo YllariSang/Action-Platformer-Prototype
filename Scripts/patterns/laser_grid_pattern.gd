@@ -26,6 +26,9 @@ enum Layout { ROWS, COLUMNS }
 @export var phase_two_column_spacing: float = 360.0
 @export var shift_columns_between_pulses: bool = true
 
+@export_group("Enraged bullets")
+@export_range(0.1, 2.0, 0.05) var phase_two_bullet_interval: float = 0.6
+
 const BEAM_TINT := Color(1.0, 0.15, 0.25, 1.0)
 const CORE_TINT := Color(1.0, 0.9, 0.85, 1.0)
 
@@ -36,6 +39,7 @@ var _pulse_count: int = 1
 var _activate_at: float = 0.0
 var _stop_at: float = 0.0
 var _active_time: float = 0.5
+var _next_support_shot: float = 0.0
 var _span: Rect2
 var _floor_y: float = 0.0
 var _ceiling_y: float = 0.0
@@ -79,6 +83,7 @@ func tick(delta: float) -> void:
 			_activate_at = elapsed + repeat_wind_up
 			_build_grid()
 		else:
+			_tick_support_fire()
 			for area in _areas:
 				if area.monitoring:
 					for body in area.get_overlapping_bodies():
@@ -87,16 +92,27 @@ func tick(delta: float) -> void:
 	if elapsed >= _activate_at:
 		_firing = true
 		_stop_at = elapsed + _active_time
+		_next_support_shot = elapsed
 		for i in _areas.size():
 			_areas[i].set_deferred("monitoring", true)
 			_beams[i].modulate.a = 1.0
 			_cores[i].visible = true
 			_glows[i].modulate.a = 0.25
 		_attack_pulse(0.6)
+		_tick_support_fire()
 	else:
 		var pulse := 0.08 + 0.07 * (0.5 + 0.5 * sin(elapsed * 18.0))
 		for beam in _beams:
 			beam.modulate.a = pulse
+
+
+func _tick_support_fire() -> void:
+	if not _firing or not boss.is_phase_two or elapsed < _next_support_shot:
+		return
+	# Re-aim each single shot through the ordinary, parryable bullet spawn path.
+	# Use the same scaled clock as the grid; no timer can outlive its pattern.
+	_fire(_dir(_angle_to_player()))
+	_next_support_shot = elapsed + phase_two_bullet_interval
 
 
 func _prepare_grid() -> void:

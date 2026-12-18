@@ -44,6 +44,8 @@ A boss is **a list of attack patterns**, not a hardcoded state machine. Each att
 
 The bullet boss has seven patterns: **Spiral**, **Spread**, **Volley**, **Sweep**, **Shotgun**, **Horizontal Laser** and **Vertical Laser**. Horizontal rows stay on for 0.5s: jump over the low row, since a 0.2s dash does not last through it. Vertical columns leave safe gaps to hold or dash between, and stay active for 1s. In phase two the horizontal grid pulses twice, while the vertical grid shifts its columns between two pulses. Both use visual wind-ups and ignore parries. The grid measures the real floor and ceiling; main supplies a separate `FloorAttackBounds` for this new attack, so neither the old bullet arena nor camera padding defines its floor.
 
+While enraged, the boss also fires aimed, parryable single bullets every 0.6 game seconds while a laser pulse is active. Each pulse starts with a shot; wind-ups and punish windows do not fire support shots. Tune `phase_two_bullet_interval` on either laser pattern. These bullets use the boss's normal muzzle clearance and phase-two speed multiplier.
+
 The boss picks from them by **weight and useful range, and never repeats one twice running** — a coin flip has no rhythm, and a fight is memorable because of the order its attacks arrive in. Arena-shaped attacks are skipped when the player is outside that arena, and the shotgun becomes much more likely up close. Phase two doesn't swap the set: it adds `phase = 2` patterns, speeds up the ones already there, and repositions the boss.
 
 The beat is **attack → punish window → reposition → attack**, and that punish window is the main thing to tune if the fight feels unfair. The death cinematic is skippable with any combat input.
