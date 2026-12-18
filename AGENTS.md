@@ -176,8 +176,10 @@ is added, keep it minimal and treat any new sound as a placeholder.
     actual position when nothing comes near, so this class of silence is loud.
   - **The camera uses `BulletCameraBounds` here.** The owner requested full-room
     framing, so the bullet boss's optional `camera_bounds` points to a separate
-    rect covering the authored room, entry route and lower platform. Attacks
-    still read the old `Arena`; camera framing must not silently retune them.
+    rect covering the authored room, entry route and lower platform. Existing
+    bullet attacks still read the old `Arena`; the new laser grids instead use
+    `FloorAttackBounds` and measure the real solid floor and ceiling. Camera
+    framing must not silently retune either set of attacks.
     `_claim_camera()` retains its player-containment check against the selected
     camera bounds. Other rooms use their own `Arena` when no override is set.
   - **The `Arena` node in `main.tscn` is stale and is left alone on purpose.** It

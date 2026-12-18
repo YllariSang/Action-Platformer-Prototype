@@ -704,8 +704,8 @@ func take_damage(amount: int, bypass_parry: bool = false):
 	
 	# An open parry is a hard immunity, not just a chance to reflect. Enemy
 	# hitboxes and bullets both deliver damage through this function, so gating
-	# here covers every ordinary source. Ricochet's rush explicitly bypasses
-	# the guard; the dash check above and hit invulnerability below still apply.
+	# here covers every ordinary source. Body rushes and room lasers explicitly
+	# bypass the guard; dash and hit invulnerability still apply.
 	if not bypass_parry and is_parrying(): return
 	# The guard closes on success, but its cluster of bullets may still be
 	# arriving. Protect the follow-through without parrying or rewarding them.

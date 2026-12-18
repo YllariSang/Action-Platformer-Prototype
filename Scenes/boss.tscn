@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://Scripts/boss.gd" id="1_boss"]
 [ext_resource type="Texture2D" path="res://icon.svg" id="2_icon"]
@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://Scenes/patterns/volley_pattern.tscn" id="6_volley"]
 [ext_resource type="PackedScene" path="res://Scenes/patterns/sweep_pattern.tscn" id="7_sweep"]
 [ext_resource type="PackedScene" path="res://Scenes/patterns/shotgun_pattern.tscn" id="8_shotgun"]
+[ext_resource type="PackedScene" path="res://Scenes/patterns/horizontal_laser_pattern.tscn" id="9_rows"]
+[ext_resource type="PackedScene" path="res://Scenes/patterns/vertical_laser_pattern.tscn" id="10_columns"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_boss"]
 size = Vector2(160, 160)
@@ -30,7 +32,7 @@ script = ExtResource("1_boss")
 max_hp = 500
 display_name = "BOSS"
 bullet_scene = ExtResource("3_bullet")
-pattern_scenes = [ExtResource("4_spiral"), ExtResource("5_spread"), ExtResource("6_volley"), ExtResource("7_sweep"), ExtResource("8_shotgun")]
+pattern_scenes = [ExtResource("4_spiral"), ExtResource("5_spread"), ExtResource("6_volley"), ExtResource("7_sweep"), ExtResource("8_shotgun"), ExtResource("9_rows"), ExtResource("10_columns")]
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 scale = Vector2(1.5, 1.5)

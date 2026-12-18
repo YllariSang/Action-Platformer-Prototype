@@ -120,6 +120,11 @@ position = Vector2(776, -706)
 script = ExtResource("9_bounds")
 size = Vector2(1488, 1020)
 
+[node name="FloorAttackBounds" type="Node2D" parent="."]
+position = Vector2(776, -776)
+script = ExtResource("9_bounds")
+size = Vector2(1488, 880)
+
 [node name="Boss" parent="." node_paths=PackedStringArray("camera_bounds") instance=ExtResource("4_1bvp3")]
 position = Vector2(801, -896)
 camera_bounds = NodePath("../BulletCameraBounds")
