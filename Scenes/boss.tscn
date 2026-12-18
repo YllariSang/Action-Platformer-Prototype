@@ -30,6 +30,7 @@ collision_layer = 1
 collision_mask = 1
 script = ExtResource("1_boss")
 max_hp = 500
+phase_two_at = 0.3
 display_name = "BOSS"
 bullet_scene = ExtResource("3_bullet")
 pattern_scenes = [ExtResource("4_spiral"), ExtResource("5_spread"), ExtResource("6_volley"), ExtResource("7_sweep"), ExtResource("8_shotgun"), ExtResource("9_rows"), ExtResource("10_columns")]

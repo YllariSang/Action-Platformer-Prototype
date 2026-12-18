@@ -20,6 +20,7 @@ bg_color = Color(0.95, 0.4, 0.12, 1)
 [node name="RicochetBoss" instance=ExtResource("1_base")]
 script = ExtResource("2_charge")
 max_hp = 360
+phase_two_at = 0.5
 display_name = "RICOCHET"
 bullet_scene = null
 pattern_scenes = [ExtResource("3_direct"), ExtResource("4_bank"), ExtResource("5_tracking"), ExtResource("6_rush"), ExtResource("7_plunge")]
