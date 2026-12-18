@@ -37,6 +37,8 @@ Three test areas, all runnable on their own (**Run Current Scene**, F6, from the
 
 `Scenes/main.tscn` includes Ricochet's room: from spawn, follow the floor to the right past the dummy and along the orange bridge. Walking inside the Rebound Pit closes its entrance and starts the fight. The original platforming route and bullet boss remain in place. Both Ricochet entry points instance `Scenes/ricochet_room.tscn` and share the same encounter.
 
+Both bosses pan and zoom out to fit their fight space for the whole encounter, including window resizing and heal focus. The bullet boss in `main.tscn` uses `BulletCameraBounds` to include the entry route and lower platform; its original attack bounds remain separate. The camera returns to player follow when the fight ends.
+
 ### Bosses
 A boss is **a list of attack patterns**, not a hardcoded state machine. Each attack is its own small scene in `Scripts/patterns/` — a duration, a weight, a phase, a boss tint, and a `tick()`. The boss instantiates one per use and drives it, so **a new attack is a new file** rather than a new branch in the boss script.
 

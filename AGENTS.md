@@ -174,12 +174,12 @@ is added, keep it minimal and treat any new sound as a placeholder.
     fight is. It is a correct pattern pointed at the wrong rectangle. Its own
     `begin()` now pushes a warning naming both the lane span and the player's
     actual position when nothing comes near, so this class of silence is loud.
-  - **The camera does not claim the arena here.** `_claim_camera()` checks
-    `bounds_node.rect().has_point(player_position())` and leaves the camera on the
-    player when it fails, because framing a rect that contains neither the player
-    nor anything they can stand on plays the fight off the bottom of the screen.
-    In `boss_arena.tscn` the check passes and the camera frames the room as
-    asked.
+  - **The camera uses `BulletCameraBounds` here.** The owner requested full-room
+    framing, so the bullet boss's optional `camera_bounds` points to a separate
+    rect covering the authored room, entry route and lower platform. Attacks
+    still read the old `Arena`; camera framing must not silently retune them.
+    `_claim_camera()` retains its player-containment check against the selected
+    camera bounds. Other rooms use their own `Arena` when no override is set.
   - **The `Arena` node in `main.tscn` is stale and is left alone on purpose.** It
     is a one-number fix (`position` / `size`) that only the owner can make,
     because only they know where the fight is meant to happen. Everything that

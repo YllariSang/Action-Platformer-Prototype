@@ -1,6 +1,6 @@
 extends "res://Scripts/camera.gd"
 
-## Arena framing for the standalone ricochet room, including window resizing.
+## Arena framing for boss rooms, including window resizing.
 ## Keep authored zoom, room framing and heal focus as independent multipliers.
 @export var frame_padding: Vector2 = Vector2(60, 90)
 

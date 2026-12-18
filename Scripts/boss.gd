@@ -74,12 +74,11 @@ enum State { INACTIVE, INTRO, IDLE, PATTERN, TIRED, TELEPORT, DYING }
 ## Never place the boss closer than this to the player, so a reposition is never
 ## an instant hit.
 @export var teleport_clearance: float = 260.0
-## Hold the camera on the arena for the whole fight instead of following the
-## player. This was requested, and it is a real improvement for a fight played
-## inside a box, but **it is off by default in `main.tscn`'s boss room** because
-## of what was measured about that room (see the note on `_claim_camera`).
-## Leave this on for a self-contained arena like `boss_arena.tscn`.
+## Hold and frame the room for the whole fight instead of following the player.
 @export var hold_camera_on_arena: bool = true
+## Optional camera-only bounds when the authored fight space is larger than the
+## attack rectangle. Teleports and arena-shaped patterns still read `Arena`.
+@export var camera_bounds: ArenaBounds
 
 @export_category("Phase Two")
 ## Fraction of max_hp at which the boss enrages. 0.5 means halfway.
@@ -388,42 +387,24 @@ func _intro() -> void:
 	_set_state(State.IDLE)
 
 
-## Take the camera for the whole fight, and frame the room on it.
-##
-## The camera used to be handed back to the player 1.4s into the intro, which
-## meant the framing during an actual fight was whatever the player happened to
-## be standing under. For a fight played inside a closed box that is the wrong
-## camera: the boss teleports anywhere inside the arena and the sweep curtain
-## crosses all of it, so a camera locked to the player is looking at a fraction
-## of the threats.
-##
-## **But only if the fight is actually inside the box.** Measured on
-## `main.tscn`: the arena rect is x 325..1272, y -937..-600, and the nearest
-## standable surface to the boss is the ceiling slab at y = -1216 — 320px away,
-## with the player hanging 384px *above* the boss's head. The player never
-## enters the rect at all; they climb a route on ledges outside it. Framing that
-## rect during a fight would centre the camera on a region of level that
-## contains neither the player nor anything they can stand on, so the fight would
-## be played off the bottom of the screen.
-##
-## So this only claims the camera when the arena actually contains the player. If
-## it does not, the fight is happening somewhere the arena does not describe, and
-## following the player is the lesser evil. `hold_camera_on_arena` stays the
-## master switch; this is a second, measured guard behind it.
+## Frame the selected room for the whole fight. Main's old attack rectangle
+## misses the entry route and lower platform, so it supplies camera-only bounds
+## covering the existing walls and floor, with clearance for the boss HUD.
+## Keep the containment guard: a camera
+## rectangle elsewhere in a level must not pull an off-screen player out of view.
 func _claim_camera() -> void:
 	if not hold_camera_on_arena:
 		return
-	# No arena, or the arena is not where the player is: leave the camera alone.
-	if bounds_node == null or not bounds_node.rect().has_point(player_position()):
+	var framing_bounds := camera_bounds if is_instance_valid(camera_bounds) else bounds_node
+	if framing_bounds == null or not framing_bounds.rect().has_point(player_position()):
 		return
-	var target: Node2D = bounds_node
 	for cam in get_tree().get_nodes_in_group("camera"):
 		if cam.has_method("change_target"):
-			cam.change_target(target)
+			cam.change_target(framing_bounds)
 		# Only frame when there is an arena: framing the boss's own 160x160 box
 		# would zoom in on a dot.
 		if cam.has_method("frame_rect"):
-			cam.frame_rect(bounds_node.rect())
+			cam.frame_rect(framing_bounds.rect())
 
 
 ## Hand the camera back once the fight is over and there is nothing left to

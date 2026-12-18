@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="PackedScene" path="res://Scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://Scenes/boss.tscn" id="2_boss"]
@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/result_screen.tscn" id="4_result"]
 [ext_resource type="Script" path="res://Scripts/arena_bounds.gd" id="5_bounds"]
 [ext_resource type="Script" path="res://Scripts/boss_trigger.gd" id="6_trigger"]
-[ext_resource type="Script" path="res://Scripts/zone_label.gd" id="7_label"]
+[ext_resource type="Script" path="res://Scripts/arena_camera.gd" id="7_camera"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_entry"]
 size = Vector2(220, 260)
@@ -22,6 +22,10 @@ size = Vector2(1400, 700)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(-540, 0)
+
+[node name="Camera2D" parent="Player" index="5"]
+script = ExtResource("7_camera")
+frame_padding = Vector2(90, 260)
 
 [node name="Boss" parent="." instance=ExtResource("2_boss")]
 position = Vector2(0, -520)
@@ -62,26 +66,6 @@ size = Vector2(240, 30)
 position = Vector2(40, -330)
 size = Vector2(200, 30)
 
-[node name="Title" type="Label" parent="."]
-offset_left = -420.0
-offset_top = -700.0
-offset_right = 420.0
-offset_bottom = -660.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.7, 0.8, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 22
-text = "BOSS ARENA  —  walk right into the trigger to start"
-horizontal_alignment = 1
-
-[node name="Hint" type="Label" parent="." groups=["zone_label"]]
-script = ExtResource("7_label")
-offset_left = -740.0
-offset_top = -170.0
-offset_right = -340.0
-offset_bottom = -130.0
-mouse_filter = 2
-text = "ENTRY  →  parry the bullets,\nthey are the only HP you get back"
-
 [node name="ResultScreen" parent="." instance=ExtResource("4_result")]
+
+[editable path="Player"]
